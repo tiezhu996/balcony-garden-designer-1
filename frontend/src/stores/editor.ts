@@ -1,17 +1,18 @@
 import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
-import type { CanvasElement, BalconyConfig, Season, SpaceAnalysis, ShoppingListItem, DesignPlan } from '@/types'
-import { calculateSpaceAnalysis, generateShoppingList, generateId } from '@/utils/space'
+import type { CanvasElement, BalconyConfig, Season, SpaceAnalysis, ShoppingListItem, DesignPlan, LoadConfig, LoadAssessment } from '@/types'
+import { calculateSpaceAnalysis, generateId } from '@/utils/space'
+import { calculateLoadAssessment, generateShoppingListWithWeight, normalizeBalconyConfig, inferWeightFromName } from '@/utils/load'
 import { planDB } from '@/utils/db'
 
 export const useEditorStore = defineStore('editor', () => {
-  const balconyConfig = ref<BalconyConfig>({
+  const balconyConfig = ref<BalconyConfig>(normalizeBalconyConfig({
     length: 4,
     width: 2,
     orientation: 'south',
     floor: 5,
     gridSize: 20
-  })
+  }))
 
   const elements = ref<CanvasElement[]>([])
   const currentSeason = ref<Season>('spring')
@@ -19,6 +20,7 @@ export const useEditorStore = defineStore('editor', () => {
   const showGrid = ref(true)
   const showLightSimulation = ref(false)
   const currentHour = ref(12)
+  const showLoadOverlay = ref(true)
 
   const selectedElement = computed(() => {
     return elements.value.find(e => e.id === selectedElementId.value) || null
@@ -28,16 +30,31 @@ export const useEditorStore = defineStore('editor', () => {
     return calculateSpaceAnalysis(elements.value, balconyConfig.value)
   })
 
+  const loadAssessment = computed((): LoadAssessment => {
+    return calculateLoadAssessment(elements.value, balconyConfig.value)
+  })
+
   const shoppingList = computed((): ShoppingListItem[] => {
-    return generateShoppingList(elements.value)
+    return generateShoppingListWithWeight(elements.value)
   })
 
   const totalCost = computed(() => {
     return shoppingList.value.reduce((sum, item) => sum + item.totalPrice, 0)
   })
 
+  const totalWeight = computed(() => {
+    return shoppingList.value.reduce((sum, item) => sum + item.totalWeight, 0)
+  })
+
   function setBalconyConfig(config: Partial<BalconyConfig>) {
-    balconyConfig.value = { ...balconyConfig.value, ...config }
+    balconyConfig.value = normalizeBalconyConfig({ ...balconyConfig.value, ...config })
+  }
+
+  function setLoadConfig(config: Partial<LoadConfig>) {
+    balconyConfig.value = normalizeBalconyConfig({
+      ...balconyConfig.value,
+      loadConfig: { ...balconyConfig.value.loadConfig, ...config }
+    })
   }
 
   function addElement(element: Omit<CanvasElement, 'id'>) {
@@ -85,6 +102,10 @@ export const useEditorStore = defineStore('editor', () => {
     showLightSimulation.value = !showLightSimulation.value
   }
 
+  function toggleLoadOverlay() {
+    showLoadOverlay.value = !showLoadOverlay.value
+  }
+
   function setCurrentHour(hour: number) {
     currentHour.value = hour
   }
@@ -95,8 +116,11 @@ export const useEditorStore = defineStore('editor', () => {
   }
 
   function loadFromPlan(plan: DesignPlan) {
-    balconyConfig.value = { ...plan.balconyConfig }
-    elements.value = [...plan.elements]
+    balconyConfig.value = normalizeBalconyConfig(plan.balconyConfig)
+    elements.value = plan.elements.map(e => {
+      const weight = (e.weight != null && e.weight > 0) ? e.weight : inferWeightFromName(e.name, e.type)
+      return { ...e, weight }
+    })
     currentSeason.value = plan.currentSeason
     selectedElementId.value = null
   }
@@ -105,7 +129,7 @@ export const useEditorStore = defineStore('editor', () => {
     const plan: Omit<DesignPlan, 'id' | 'createdAt' | 'updatedAt'> = {
       name,
       thumbnail,
-      balconyConfig: { ...balconyConfig.value },
+      balconyConfig: normalizeBalconyConfig(balconyConfig.value),
       elements: [...elements.value],
       currentSeason: currentSeason.value
     }
@@ -119,7 +143,7 @@ export const useEditorStore = defineStore('editor', () => {
         ...existingPlan,
         name,
         thumbnail,
-        balconyConfig: { ...balconyConfig.value },
+        balconyConfig: normalizeBalconyConfig(balconyConfig.value),
         elements: [...elements.value],
         currentSeason: currentSeason.value
       }
@@ -135,11 +159,15 @@ export const useEditorStore = defineStore('editor', () => {
     selectedElement,
     showGrid,
     showLightSimulation,
+    showLoadOverlay,
     currentHour,
     spaceAnalysis,
+    loadAssessment,
     shoppingList,
     totalCost,
+    totalWeight,
     setBalconyConfig,
+    setLoadConfig,
     addElement,
     updateElement,
     removeElement,
@@ -147,6 +175,7 @@ export const useEditorStore = defineStore('editor', () => {
     setSeason,
     toggleGrid,
     toggleLightSimulation,
+    toggleLoadOverlay,
     setCurrentHour,
     clearCanvas,
     loadFromPlan,

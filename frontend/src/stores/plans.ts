@@ -2,6 +2,14 @@ import { defineStore } from 'pinia'
 import { ref } from 'vue'
 import type { DesignPlan } from '@/types'
 import { planDB } from '@/utils/db'
+import { normalizeBalconyConfig, inferWeightFromName } from '@/utils/load'
+
+function migrateElementWeights(elements: DesignPlan['elements']) {
+  return elements.map(e => {
+    const weight = (e.weight != null && e.weight > 0) ? e.weight : inferWeightFromName(e.name, e.type)
+    return { ...e, weight }
+  })
+}
 
 export const usePlansStore = defineStore('plans', () => {
   const plans = ref<DesignPlan[]>([])
@@ -10,7 +18,12 @@ export const usePlansStore = defineStore('plans', () => {
   async function loadPlans() {
     loading.value = true
     try {
-      plans.value = await planDB.getAll()
+      const allPlans = await planDB.getAll()
+      plans.value = allPlans.map(p => ({
+        ...p,
+        balconyConfig: normalizeBalconyConfig(p.balconyConfig),
+        elements: migrateElementWeights(p.elements)
+      }))
     } finally {
       loading.value = false
     }
@@ -40,11 +53,13 @@ export const usePlansStore = defineStore('plans', () => {
     const plan = await planDB.getById(id)
     if (!plan) return null
 
+    const normalizedConfig = normalizeBalconyConfig(plan.balconyConfig)
+
     const newPlan = await planDB.create({
       name: `${plan.name} (副本)`,
       thumbnail: plan.thumbnail,
-      balconyConfig: { ...plan.balconyConfig },
-      elements: plan.elements.map(e => ({ ...e })),
+      balconyConfig: normalizedConfig,
+      elements: migrateElementWeights(plan.elements),
       currentSeason: plan.currentSeason
     })
 

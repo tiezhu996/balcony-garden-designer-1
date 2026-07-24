@@ -9,6 +9,7 @@ export const plants: Plant[] = [
     difficulty: 'medium',
     matureSize: { width: 60, height: 120 },
     potDiameter: 25,
+    weight: 8,
     price: 58,
     seasons: {
       spring: '🌱',
@@ -26,6 +27,7 @@ export const plants: Plant[] = [
     difficulty: 'easy',
     matureSize: { width: 40, height: 60 },
     potDiameter: 20,
+    weight: 4,
     price: 35,
     seasons: {
       spring: '🌱',
@@ -43,6 +45,7 @@ export const plants: Plant[] = [
     difficulty: 'easy',
     matureSize: { width: 35, height: 45 },
     potDiameter: 18,
+    weight: 3.5,
     price: 28,
     seasons: {
       spring: '🌸',
@@ -60,6 +63,7 @@ export const plants: Plant[] = [
     difficulty: 'easy',
     matureSize: { width: 30, height: 150 },
     potDiameter: 15,
+    weight: 3,
     price: 25,
     seasons: {
       spring: '🌿',
@@ -77,6 +81,7 @@ export const plants: Plant[] = [
     difficulty: 'easy',
     matureSize: { width: 80, height: 100 },
     potDiameter: 30,
+    weight: 12,
     price: 88,
     seasons: {
       spring: '🌿',
@@ -94,6 +99,7 @@ export const plants: Plant[] = [
     difficulty: 'medium',
     matureSize: { width: 60, height: 180 },
     potDiameter: 35,
+    weight: 18,
     price: 128,
     seasons: {
       spring: '🌳',
@@ -111,6 +117,7 @@ export const plants: Plant[] = [
     difficulty: 'easy',
     matureSize: { width: 20, height: 15 },
     potDiameter: 12,
+    weight: 1.5,
     price: 45,
     seasons: {
       spring: '🌵',
@@ -128,6 +135,7 @@ export const plants: Plant[] = [
     difficulty: 'medium',
     matureSize: { width: 15, height: 20 },
     potDiameter: 10,
+    weight: 1,
     price: 38,
     seasons: {
       spring: '🐻',
@@ -145,6 +153,7 @@ export const plants: Plant[] = [
     difficulty: 'easy',
     matureSize: { width: 25, height: 200 },
     potDiameter: 18,
+    weight: 2.5,
     price: 32,
     seasons: {
       spring: '🍃',
@@ -162,6 +171,7 @@ export const plants: Plant[] = [
     difficulty: 'easy',
     matureSize: { width: 30, height: 300 },
     potDiameter: 20,
+    weight: 3.5,
     price: 15,
     seasons: {
       spring: '🌱',
@@ -179,6 +189,7 @@ export const plants: Plant[] = [
     difficulty: 'medium',
     matureSize: { width: 45, height: 100 },
     potDiameter: 25,
+    weight: 10,
     price: 25,
     seasons: {
       spring: '🌱',
@@ -196,6 +207,7 @@ export const plants: Plant[] = [
     difficulty: 'medium',
     matureSize: { width: 30, height: 25 },
     potDiameter: 20,
+    weight: 5,
     price: 35,
     seasons: {
       spring: '🌸',

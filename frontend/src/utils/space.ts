@@ -1,6 +1,5 @@
-import type { CanvasElement, BalconyConfig, SpaceAnalysis, ShoppingListItem } from '@/types'
+import type { CanvasElement, BalconyConfig, SpaceAnalysis } from '@/types'
 import { plants } from '@/mock/plants'
-import { furniture } from '@/mock/furniture'
 
 export function calculateSpaceAnalysis(
   elements: CanvasElement[],
@@ -59,53 +58,6 @@ export function calculateSpaceAnalysis(
     usageRate: Math.min(usageRate, 100),
     suggestions
   }
-}
-
-export function generateShoppingList(elements: CanvasElement[]): ShoppingListItem[] {
-  const itemMap = new Map<string, ShoppingListItem>()
-
-  elements.forEach(element => {
-    const key = element.plantId || element.id.substring(0, 2)
-
-    if (element.type === 'plant' && element.plantId) {
-      const plant = plants.find(p => p.id === element.plantId)
-      if (plant) {
-        if (!itemMap.has(key)) {
-          itemMap.set(key, {
-            name: plant.name,
-            type: element.type,
-            plantId: plant.id,
-            specification: `成熟尺寸: ${plant.matureSize.width}×${plant.matureSize.height}cm`,
-            quantity: 0,
-            price: plant.price,
-            totalPrice: 0
-          })
-        }
-        const item = itemMap.get(key)!
-        item.quantity++
-        item.totalPrice = item.price * item.quantity
-      }
-    } else {
-      const furn = furniture.find(f => f.name === element.name)
-      if (furn) {
-        if (!itemMap.has(key)) {
-          itemMap.set(key, {
-            name: furn.name,
-            type: furn.type,
-            specification: `尺寸: ${furn.width}×${furn.height}cm`,
-            quantity: 0,
-            price: furn.price,
-            totalPrice: 0
-          })
-        }
-        const item = itemMap.get(key)!
-        item.quantity++
-        item.totalPrice = item.price * item.quantity
-      }
-    }
-  })
-
-  return Array.from(itemMap.values())
 }
 
 export function generateId(): string {
