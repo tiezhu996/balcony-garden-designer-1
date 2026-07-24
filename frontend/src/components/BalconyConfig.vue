@@ -54,6 +54,18 @@
           <el-option label="30cm" :value="30" />
         </el-select>
       </el-form-item>
+
+      <el-form-item label="允许荷载" prop="allowedLoad">
+        <el-input-number
+          v-model="config.allowedLoad"
+          :min="50"
+          :max="1000"
+          :step="50"
+          controls-position="right"
+          @change="updateConfig('allowedLoad', config.allowedLoad)"
+        />
+        <span class="unit">kg/㎡</span>
+      </el-form-item>
     </el-form>
   </div>
 </template>

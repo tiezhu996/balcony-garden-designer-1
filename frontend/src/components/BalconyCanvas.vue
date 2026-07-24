@@ -15,6 +15,11 @@
             <el-icon><Sunny /></el-icon>
           </el-button>
         </el-tooltip>
+        <el-tooltip content="承重风险区">
+          <el-button :type="editorStore.showWeightRisk ? 'danger' : 'default'" @click="toggleWeightRisk">
+            <el-icon><Warning /></el-icon>
+          </el-button>
+        </el-tooltip>
         <el-tooltip content="清空画布">
           <el-button type="danger" @click="clearCanvas">
             <el-icon><Delete /></el-icon>
@@ -36,10 +41,14 @@
 </template>
 
 <script setup lang="ts">import { ref, onMounted, watch, onBeforeUnmount } from 'vue';
-import * as fabric from 'fabric';
+// fabric v5 是 CommonJS 包，通过具名 `fabric` 导出暴露 API。
+// 生产构建（Rollup）下 `import * as fabric` 得到的命名空间不含 Canvas 等类，
+// 会触发 “Xx.Canvas is not a constructor”，必须使用具名导入。
+import { fabric } from 'fabric';
 import { useEditorStore } from '@/stores/editor';
 import { lightApi } from '@/api';
-import { Grid, Sunny, Delete } from '@element-plus/icons-vue';
+import { riskColorMap } from '@/utils/weight';
+import { Grid, Sunny, Delete, Warning } from '@element-plus/icons-vue';
 import type { CanvasElement, LightZone } from '@/types';
 type FabricEvent = { target?: any; selected?: any[] };
 const props = defineProps<{
@@ -54,6 +63,7 @@ const canvasWrapper = ref<HTMLDivElement | null>(null);
 let canvas: any = null;
 let lightZones: LightZone[] = [];
 let lightOverlay: any = null;
+let riskOverlays: any[] = [];
 const SCALE_FACTOR = props.scale || 100;
 onMounted(async () => {
  initCanvas();
@@ -90,7 +100,8 @@ function setupGrid() {
  stroke: '#d1d5db',
  strokeWidth: 0.5,
  selectable: false,
- evented: false
+ evented: false,
+ data: { grid: true }
  });
  canvas.add(line);
  }
@@ -99,7 +110,8 @@ function setupGrid() {
  stroke: '#d1d5db',
  strokeWidth: 0.5,
  selectable: false,
- evented: false
+ evented: false,
+ data: { grid: true }
  });
  canvas.add(line)
  ;
@@ -108,6 +120,17 @@ function setupGrid() {
 function setupEventListeners() {
  if (!canvas)
  return;
+ // 拖拽 / 缩放 / 旋转过程中实时把几何写回 store，
+ // 使承重面板与画布风险覆盖层随操作同步刷新（重量守恒基于实时占地）。
+ const liveSync = (e: FabricEvent) => {
+ const obj = e.target;
+ if (!obj || !obj.data?.id)
+ return;
+ updateElementFromFabric(obj);
+ };
+ canvas.on('object:moving', liveSync);
+ canvas.on('object:scaling', liveSync);
+ canvas.on('object:rotating', liveSync);
  canvas.on('object:modified', (e: FabricEvent) => {
  const obj = e.target;
  if (!obj || !obj.data?.id)
@@ -175,7 +198,7 @@ function addElementToCanvas(element: CanvasElement) {
  });
  canvas.add(group);
 }
-function updateElementFromFabric(obj: fabric.Object) {
+function updateElementFromFabric(obj: any) {
  if (!obj.data?.id)
  return;
  editorStore.updateElement(obj.data.id, {
@@ -246,6 +269,45 @@ function removeLightOverlay() {
  canvas.remove(lightOverlay);
  lightOverlay = null;
 }
+function toggleWeightRisk() {
+ // 叠加层由 showWeightRisk 的 watcher 统一同步。
+ editorStore.toggleWeightRisk();
+}
+// 画布坐标以 cm 为单位（SCALE_FACTOR=100 => 1px/cm），
+// 承重网格单元坐标同样为 cm，因此可直接映射到画布像素。
+function updateRiskOverlay() {
+ if (!canvas || !editorStore.showWeightRisk)
+ return;
+ removeRiskOverlay();
+ const analysis = editorStore.weightAnalysis;
+ const px = SCALE_FACTOR / 100;
+ analysis.riskCells.forEach(cell => {
+ const color = cell.risk === 'danger'
+ ? 'rgba(239, 68, 68, 0.35)'
+ : 'rgba(245, 158, 11, 0.3)';
+ const rect = new fabric.Rect({
+ left: cell.x * px,
+ top: cell.y * px,
+ width: cell.width * px,
+ height: cell.height * px,
+ fill: color,
+ stroke: riskColorMap[cell.risk],
+ strokeWidth: 1,
+ selectable: false,
+ evented: false
+ });
+ canvas.add(rect);
+ riskOverlays.push(rect);
+ });
+ canvas.renderAll();
+}
+function removeRiskOverlay() {
+ if (!canvas)
+ return;
+ riskOverlays.forEach(rect => canvas.remove(rect));
+ riskOverlays = [];
+ canvas.renderAll();
+}
 function clearCanvas() {
  editorStore.clearCanvas();
  syncElementsFromStore();
@@ -264,7 +326,8 @@ function addPlantElement(plant: any, x: number, y: number) {
  season: editorStore.currentSeason,
  name: plant.name,
  icon: plant.seasons[editorStore.currentSeason],
- price: plant.price
+ price: plant.price,
+ weight: plant.weight
  };
  editorStore.addElement(element);
  addElementToCanvas({
@@ -286,7 +349,8 @@ function addFurnitureElement(furniture: any, x: number, y: number) {
  season: editorStore.currentSeason,
  name: furniture.name,
  icon: furniture.icon,
- price: furniture.price
+ price: furniture.price,
+ weight: furniture.weight
  };
  editorStore.addElement(element);
  addElementToCanvas({
@@ -302,11 +366,14 @@ function generateThumbnail(): string {
 }
 watch(() => editorStore.currentSeason, () => {
  syncElementsFromStore();
+ if (editorStore.showWeightRisk) {
+ updateRiskOverlay();
+ }
 });
 watch(() => editorStore.showGrid, () => {
  if (!canvas)
  return;
- const gridLines = canvas.getObjects().filter((obj: any) => !obj.data?.id);
+ const gridLines = canvas.getObjects().filter((obj: any) => obj.data?.grid);
  gridLines.forEach((line: any) => {
  line.set('visible', editorStore.showGrid);
  });
@@ -318,6 +385,21 @@ watch(() => [editorStore.balconyConfig.orientation, editorStore.balconyConfig.fl
  updateLightOverlay();
  }
 }, { deep: true });
+// 元素或允许荷载变化时，若风险区处于显示状态则实时刷新叠加层。
+watch(() => editorStore.weightAnalysis, () => {
+ if (editorStore.showWeightRisk) {
+ updateRiskOverlay();
+ }
+}, { deep: true });
+// 承重风险开关可能来自面板按钮，这里统一同步画布叠加层。
+watch(() => editorStore.showWeightRisk, (show) => {
+ if (show) {
+ updateRiskOverlay();
+ }
+ else {
+ removeRiskOverlay();
+ }
+});
 defineExpose({
  addPlantElement,
  addFurnitureElement,

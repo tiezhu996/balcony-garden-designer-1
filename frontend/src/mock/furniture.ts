@@ -8,6 +8,8 @@ export interface FurnitureItem {
   width: number
   height: number
   price: number
+  // 自重（kg）。花盆为空盆重量，装土种植后重量以植物 weight 计
+  weight: number
   description: string
 }
 
@@ -20,6 +22,7 @@ export const furniture: FurnitureItem[] = [
     width: 60,
     height: 30,
     price: 128,
+    weight: 6,
     description: '木质三层花架，节省空间'
   },
   {
@@ -30,6 +33,7 @@ export const furniture: FurnitureItem[] = [
     width: 40,
     height: 25,
     price: 68,
+    weight: 2,
     description: '可悬挂式花架，适合藤蔓植物'
   },
   {
@@ -40,6 +44,7 @@ export const furniture: FurnitureItem[] = [
     width: 60,
     height: 60,
     price: 199,
+    weight: 12,
     description: '实木小方桌，简约实用'
   },
   {
@@ -50,6 +55,7 @@ export const furniture: FurnitureItem[] = [
     width: 50,
     height: 50,
     price: 158,
+    weight: 6,
     description: '户外休闲椅，舒适耐用'
   },
   {
@@ -60,6 +66,7 @@ export const furniture: FurnitureItem[] = [
     width: 20,
     height: 20,
     price: 45,
+    weight: 0.5,
     description: '太阳能户外灯，节能环保'
   },
   {
@@ -70,6 +77,7 @@ export const furniture: FurnitureItem[] = [
     width: 100,
     height: 10,
     price: 35,
+    weight: 0.3,
     description: '装饰串灯，营造温馨氛围'
   },
   {
@@ -80,6 +88,7 @@ export const furniture: FurnitureItem[] = [
     width: 25,
     height: 25,
     price: 28,
+    weight: 5,
     description: '透气陶土花盆，适合多肉'
   },
   {
@@ -90,6 +99,7 @@ export const furniture: FurnitureItem[] = [
     width: 30,
     height: 30,
     price: 45,
+    weight: 9,
     description: '工业风水泥花盆，简洁大方'
   }
 ]
