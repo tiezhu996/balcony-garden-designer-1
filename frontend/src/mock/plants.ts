@@ -10,6 +10,7 @@ export const plants: Plant[] = [
     matureSize: { width: 60, height: 120 },
     potDiameter: 25,
     price: 58,
+    weight: 8,
     seasons: {
       spring: '🌱',
       summer: '🌹',
@@ -27,6 +28,7 @@ export const plants: Plant[] = [
     matureSize: { width: 40, height: 60 },
     potDiameter: 20,
     price: 35,
+    weight: 4,
     seasons: {
       spring: '🌱',
       summer: '💜',
@@ -44,6 +46,7 @@ export const plants: Plant[] = [
     matureSize: { width: 35, height: 45 },
     potDiameter: 18,
     price: 28,
+    weight: 3,
     seasons: {
       spring: '🌸',
       summer: '🌸',
@@ -61,6 +64,7 @@ export const plants: Plant[] = [
     matureSize: { width: 30, height: 150 },
     potDiameter: 15,
     price: 25,
+    weight: 2.5,
     seasons: {
       spring: '🌿',
       summer: '🌿',
@@ -78,6 +82,7 @@ export const plants: Plant[] = [
     matureSize: { width: 80, height: 100 },
     potDiameter: 30,
     price: 88,
+    weight: 15,
     seasons: {
       spring: '🌿',
       summer: '🌿',
@@ -95,6 +100,7 @@ export const plants: Plant[] = [
     matureSize: { width: 60, height: 180 },
     potDiameter: 35,
     price: 128,
+    weight: 22,
     seasons: {
       spring: '🌳',
       summer: '🌳',
@@ -112,6 +118,7 @@ export const plants: Plant[] = [
     matureSize: { width: 20, height: 15 },
     potDiameter: 12,
     price: 45,
+    weight: 1.2,
     seasons: {
       spring: '🌵',
       summer: '🌵',
@@ -129,6 +136,7 @@ export const plants: Plant[] = [
     matureSize: { width: 15, height: 20 },
     potDiameter: 10,
     price: 38,
+    weight: 0.8,
     seasons: {
       spring: '🐻',
       summer: '🐻',
@@ -146,6 +154,7 @@ export const plants: Plant[] = [
     matureSize: { width: 25, height: 200 },
     potDiameter: 18,
     price: 32,
+    weight: 3.5,
     seasons: {
       spring: '🍃',
       summer: '🍃',
@@ -163,6 +172,7 @@ export const plants: Plant[] = [
     matureSize: { width: 30, height: 300 },
     potDiameter: 20,
     price: 15,
+    weight: 3,
     seasons: {
       spring: '🌱',
       summer: '🌺',
@@ -180,6 +190,7 @@ export const plants: Plant[] = [
     matureSize: { width: 45, height: 100 },
     potDiameter: 25,
     price: 25,
+    weight: 7,
     seasons: {
       spring: '🌱',
       summer: '🍅',
@@ -197,6 +208,7 @@ export const plants: Plant[] = [
     matureSize: { width: 30, height: 25 },
     potDiameter: 20,
     price: 35,
+    weight: 4,
     seasons: {
       spring: '🌸',
       summer: '🍓',

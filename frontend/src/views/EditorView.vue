@@ -33,6 +33,9 @@
           <SpaceAnalysis />
         </div>
         <div class="panel-section">
+          <WeightAnalysis />
+        </div>
+        <div class="panel-section">
           <ShoppingList />
         </div>
         <div class="panel-section">
@@ -56,6 +59,7 @@ import PlantLibrary from '@/components/PlantLibrary.vue'
 import FurnitureLibrary from '@/components/FurnitureLibrary.vue'
 import BalconyConfig from '@/components/BalconyConfig.vue'
 import SpaceAnalysis from '@/components/SpaceAnalysis.vue'
+import WeightAnalysis from '@/components/WeightAnalysis.vue'
 import ShoppingList from '@/components/ShoppingList.vue'
 import SeasonSelector from '@/components/SeasonSelector.vue'
 import PlanManager from '@/components/PlanManager.vue'

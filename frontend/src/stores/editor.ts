@@ -1,7 +1,8 @@
 import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
-import type { CanvasElement, BalconyConfig, Season, SpaceAnalysis, ShoppingListItem, DesignPlan } from '@/types'
+import type { CanvasElement, BalconyConfig, Season, SpaceAnalysis, ShoppingListItem, DesignPlan, WeightAnalysis } from '@/types'
 import { calculateSpaceAnalysis, generateShoppingList, generateId } from '@/utils/space'
+import { calculateWeightAnalysis, resolveAllowedLoad, DEFAULT_ALLOWED_LOAD } from '@/utils/weight'
 import { planDB } from '@/utils/db'
 
 export const useEditorStore = defineStore('editor', () => {
@@ -10,7 +11,8 @@ export const useEditorStore = defineStore('editor', () => {
     width: 2,
     orientation: 'south',
     floor: 5,
-    gridSize: 20
+    gridSize: 20,
+    allowedLoad: DEFAULT_ALLOWED_LOAD
   })
 
   const elements = ref<CanvasElement[]>([])
@@ -18,6 +20,7 @@ export const useEditorStore = defineStore('editor', () => {
   const selectedElementId = ref<string | null>(null)
   const showGrid = ref(true)
   const showLightSimulation = ref(false)
+  const showWeightRisk = ref(false)
   const currentHour = ref(12)
 
   const selectedElement = computed(() => {
@@ -26,6 +29,10 @@ export const useEditorStore = defineStore('editor', () => {
 
   const spaceAnalysis = computed((): SpaceAnalysis => {
     return calculateSpaceAnalysis(elements.value, balconyConfig.value)
+  })
+
+  const weightAnalysis = computed((): WeightAnalysis => {
+    return calculateWeightAnalysis(elements.value, balconyConfig.value)
   })
 
   const shoppingList = computed((): ShoppingListItem[] => {
@@ -85,6 +92,10 @@ export const useEditorStore = defineStore('editor', () => {
     showLightSimulation.value = !showLightSimulation.value
   }
 
+  function toggleWeightRisk() {
+    showWeightRisk.value = !showWeightRisk.value
+  }
+
   function setCurrentHour(hour: number) {
     currentHour.value = hour
   }
@@ -95,7 +106,11 @@ export const useEditorStore = defineStore('editor', () => {
   }
 
   function loadFromPlan(plan: DesignPlan) {
-    balconyConfig.value = { ...plan.balconyConfig }
+    // 旧方案可能缺失 allowedLoad，读取时归一化为可用值，保证承重分析正常。
+    balconyConfig.value = {
+      ...plan.balconyConfig,
+      allowedLoad: resolveAllowedLoad(plan.balconyConfig)
+    }
     elements.value = [...plan.elements]
     currentSeason.value = plan.currentSeason
     selectedElementId.value = null
@@ -135,8 +150,10 @@ export const useEditorStore = defineStore('editor', () => {
     selectedElement,
     showGrid,
     showLightSimulation,
+    showWeightRisk,
     currentHour,
     spaceAnalysis,
+    weightAnalysis,
     shoppingList,
     totalCost,
     setBalconyConfig,
@@ -147,6 +164,7 @@ export const useEditorStore = defineStore('editor', () => {
     setSeason,
     toggleGrid,
     toggleLightSimulation,
+    toggleWeightRisk,
     setCurrentHour,
     clearCanvas,
     loadFromPlan,

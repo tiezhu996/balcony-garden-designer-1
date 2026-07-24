@@ -25,22 +25,41 @@
           <span class="total-price">{{ row.totalPrice }}</span>
         </template>
       </el-table-column>
+      <el-table-column prop="unitWeight" label="单件(kg)" width="90" align="right">
+        <template #default="{ row }">
+          <span>{{ row.unitWeight }}</span>
+        </template>
+      </el-table-column>
+      <el-table-column prop="totalWeight" label="合计(kg)" width="90" align="right">
+        <template #default="{ row }">
+          <span class="total-weight">{{ row.totalWeight }}</span>
+        </template>
+      </el-table-column>
     </el-table>
 
     <div v-if="editorStore.shoppingList.length > 0" class="total-row">
-      <span class="total-label">合计:</span>
+      <span class="total-label">合计重量:</span>
+      <span class="total-weight-amount">{{ totalWeight }} kg</span>
+      <span class="total-label">合计金额:</span>
       <span class="total-amount">¥{{ editorStore.totalCost }}</span>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
+import { computed } from 'vue'
 import { useEditorStore } from '@/stores/editor'
 import { exportShoppingList } from '@/utils/excel'
 import { Download } from '@element-plus/icons-vue'
 import type { ElementType } from '@/types'
 
 const editorStore = useEditorStore()
+
+// 采购清单合计重量（kg），保留一位小数。
+const totalWeight = computed(() => {
+  const sum = editorStore.shoppingList.reduce((acc, item) => acc + item.totalWeight, 0)
+  return Math.round(sum * 10) / 10
+})
 
 const typeMap: Record<ElementType, string> = {
   plant: '植物',
@@ -85,6 +104,7 @@ function exportExcel() {
   display: flex;
   justify-content: flex-end;
   align-items: center;
+  gap: 8px;
   padding: 12px 16px;
   margin-top: 12px;
   background: #f0f9eb;
@@ -94,7 +114,7 @@ function exportExcel() {
 .total-label {
   font-size: 16px;
   color: #374151;
-  margin-right: 12px;
+  margin-right: 4px;
 }
 
 .total-amount {
@@ -103,8 +123,20 @@ function exportExcel() {
   color: #16a34a;
 }
 
+.total-weight-amount {
+  font-size: 20px;
+  font-weight: 700;
+  color: #2563eb;
+  margin-right: 16px;
+}
+
 .total-price {
   color: #16a34a;
+  font-weight: 500;
+}
+
+.total-weight {
+  color: #2563eb;
   font-weight: 500;
 }
 </style>

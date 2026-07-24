@@ -8,7 +8,9 @@ export function exportShoppingList(items: ShoppingListItem[]): void {
     '规格': item.specification,
     '数量': item.quantity,
     '单价(元)': item.price,
-    '总价(元)': item.totalPrice
+    '总价(元)': item.totalPrice,
+    '单件重量(kg)': item.unitWeight,
+    '合计重量(kg)': item.totalWeight
   }))
 
   const totalRow = {
@@ -17,7 +19,9 @@ export function exportShoppingList(items: ShoppingListItem[]): void {
     '规格': '',
     '数量': items.reduce((sum, item) => sum + item.quantity, 0),
     '单价(元)': '',
-    '总价(元)': items.reduce((sum, item) => sum + item.totalPrice, 0)
+    '总价(元)': items.reduce((sum, item) => sum + item.totalPrice, 0),
+    '单件重量(kg)': '',
+    '合计重量(kg)': Math.round(items.reduce((sum, item) => sum + item.totalWeight, 0) * 10) / 10
   }
 
   data.push(totalRow as any)
@@ -32,6 +36,8 @@ export function exportShoppingList(items: ShoppingListItem[]): void {
     { wch: 25 },
     { wch: 8 },
     { wch: 10 },
+    { wch: 12 },
+    { wch: 12 },
     { wch: 12 }
   ]
   ws['!cols'] = colWidths

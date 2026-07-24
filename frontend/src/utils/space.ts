@@ -78,12 +78,15 @@ export function generateShoppingList(elements: CanvasElement[]): ShoppingListIte
             specification: `成熟尺寸: ${plant.matureSize.width}×${plant.matureSize.height}cm`,
             quantity: 0,
             price: plant.price,
-            totalPrice: 0
+            totalPrice: 0,
+            unitWeight: plant.weight,
+            totalWeight: 0
           })
         }
         const item = itemMap.get(key)!
         item.quantity++
         item.totalPrice = item.price * item.quantity
+        item.totalWeight = roundWeight(item.unitWeight * item.quantity)
       }
     } else {
       const furn = furniture.find(f => f.name === element.name)
@@ -95,17 +98,25 @@ export function generateShoppingList(elements: CanvasElement[]): ShoppingListIte
             specification: `尺寸: ${furn.width}×${furn.height}cm`,
             quantity: 0,
             price: furn.price,
-            totalPrice: 0
+            totalPrice: 0,
+            unitWeight: furn.weight,
+            totalWeight: 0
           })
         }
         const item = itemMap.get(key)!
         item.quantity++
         item.totalPrice = item.price * item.quantity
+        item.totalWeight = roundWeight(item.unitWeight * item.quantity)
       }
     }
   })
 
   return Array.from(itemMap.values())
+}
+
+// 重量保留一位小数，避免浮点误差在清单中出现长小数。
+function roundWeight(value: number): number {
+  return Math.round(value * 10) / 10
 }
 
 export function generateId(): string {
