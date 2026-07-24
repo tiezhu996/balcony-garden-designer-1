@@ -54,6 +54,27 @@
           <el-option label="30cm" :value="30" />
         </el-select>
       </el-form-item>
+
+      <el-divider content-position="left">承重设置</el-divider>
+
+      <el-form-item label="允许荷载">
+        <el-input-number
+          v-model="allowableLoadValue"
+          :min="50"
+          :max="1000"
+          :step="10"
+          controls-position="right"
+        />
+        <span class="unit">kg/㎡</span>
+      </el-form-item>
+
+      <div class="load-tips">
+        <el-alert type="info" :closable="false" show-icon>
+          <template #title>
+            <span class="tip-text">一般住宅阳台承重标准为 200~250 kg/㎡，请根据实际情况设置。</span>
+          </template>
+        </el-alert>
+      </div>
     </el-form>
   </div>
 </template>
@@ -68,6 +89,7 @@ const editorStore = useEditorStore()
 const formRef = ref<FormInstance>()
 
 const config = reactive<BalconyConfig>({ ...editorStore.balconyConfig })
+const allowableLoadValue = ref(editorStore.balconyConfig.loadConfig.allowableLoad)
 
 const rules: FormRules = {
   length: [{ type: 'number', required: true, message: '请输入阳台长度', trigger: 'change' }],
@@ -80,8 +102,15 @@ function updateConfig(key: keyof BalconyConfig, value: any) {
   editorStore.setBalconyConfig({ [key]: value })
 }
 
+watch(allowableLoadValue, (newVal) => {
+  if (newVal != null) {
+    editorStore.setLoadConfig({ allowableLoad: newVal })
+  }
+})
+
 watch(() => editorStore.balconyConfig, (newConfig) => {
   Object.assign(config, newConfig)
+  allowableLoadValue.value = newConfig.loadConfig.allowableLoad
 }, { deep: true })
 </script>
 
@@ -102,5 +131,20 @@ watch(() => editorStore.balconyConfig, (newConfig) => {
 .unit {
   margin-left: 8px;
   color: #6b7280;
+}
+
+.load-tips {
+  margin-top: -8px;
+}
+
+.tip-text {
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+:deep(.el-divider__text) {
+  font-size: 13px;
+  color: #6b7280;
+  font-weight: 500;
 }
 </style>

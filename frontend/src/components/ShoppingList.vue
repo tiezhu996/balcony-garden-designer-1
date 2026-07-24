@@ -10,17 +10,26 @@
 
     <el-empty v-if="editorStore.shoppingList.length === 0" description="暂无物品" />
 
-    <el-table v-else :data="editorStore.shoppingList" stripe style="width: 100%">
-      <el-table-column prop="name" label="物品名称" min-width="120" />
-      <el-table-column prop="type" label="类型" width="80">
+    <el-table v-else :data="editorStore.shoppingList" stripe style="width: 100%" size="small">
+      <el-table-column prop="name" label="物品名称" min-width="100" />
+      <el-table-column prop="type" label="类型" width="60">
         <template #default="{ row }">
           <el-tag size="small">{{ getTypeLabel(row.type) }}</el-tag>
         </template>
       </el-table-column>
-      <el-table-column prop="specification" label="规格" min-width="150" show-overflow-tooltip />
-      <el-table-column prop="quantity" label="数量" width="60" align="center" />
-      <el-table-column prop="price" label="单价(元)" width="90" align="right" />
-      <el-table-column prop="totalPrice" label="小计(元)" width="90" align="right">
+      <el-table-column prop="quantity" label="数量" width="50" align="center" />
+      <el-table-column prop="unitWeight" label="单重(kg)" width="75" align="right">
+        <template #default="{ row }">
+          {{ row.unitWeight }}
+        </template>
+      </el-table-column>
+      <el-table-column prop="totalWeight" label="总重(kg)" width="75" align="right">
+        <template #default="{ row }">
+          <span class="weight-value">{{ row.totalWeight }}</span>
+        </template>
+      </el-table-column>
+      <el-table-column prop="price" label="单价(元)" width="75" align="right" />
+      <el-table-column prop="totalPrice" label="小计(元)" width="75" align="right">
         <template #default="{ row }">
           <span class="total-price">{{ row.totalPrice }}</span>
         </template>
@@ -28,8 +37,14 @@
     </el-table>
 
     <div v-if="editorStore.shoppingList.length > 0" class="total-row">
-      <span class="total-label">合计:</span>
-      <span class="total-amount">¥{{ editorStore.totalCost }}</span>
+      <div class="total-item">
+        <span class="total-label">总重量:</span>
+        <span class="total-value weight-total">{{ editorStore.totalWeight.toFixed(1) }} kg</span>
+      </div>
+      <div class="total-item">
+        <span class="total-label">合计:</span>
+        <span class="total-amount">¥{{ editorStore.totalCost }}</span>
+      </div>
     </div>
   </div>
 </template>
@@ -81,9 +96,14 @@ function exportExcel() {
   color: #1f2937;
 }
 
+.weight-value {
+  color: #6366f1;
+  font-weight: 500;
+}
+
 .total-row {
   display: flex;
-  justify-content: flex-end;
+  justify-content: space-between;
   align-items: center;
   padding: 12px 16px;
   margin-top: 12px;
@@ -91,10 +111,24 @@ function exportExcel() {
   border-radius: 8px;
 }
 
+.total-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
 .total-label {
-  font-size: 16px;
+  font-size: 14px;
   color: #374151;
-  margin-right: 12px;
+}
+
+.total-value {
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.weight-total {
+  color: #6366f1;
 }
 
 .total-amount {

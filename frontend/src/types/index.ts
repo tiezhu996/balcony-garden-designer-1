@@ -12,6 +12,8 @@ export type ElementType = 'plant' | 'pot' | 'shelf' | 'table' | 'chair' | 'lamp'
 
 export type Style = 'japanese' | 'nordic' | 'pastoral' | 'modern'
 
+export type RiskLevel = 'safe' | 'warning' | 'danger'
+
 export interface Plant {
   id: string
   name: string
@@ -23,6 +25,7 @@ export interface Plant {
     height: number
   }
   potDiameter: number
+  weight: number
   price: number
   seasons: Record<Season, string>
   description: string
@@ -39,10 +42,49 @@ export interface CanvasElement {
   scaleY: number
   width: number
   height: number
+  weight: number
   season: Season
   name: string
   icon: string
   price: number
+}
+
+export interface LoadConfig {
+  allowableLoad: number
+}
+
+export interface ElementWeight {
+  elementId: string
+  name: string
+  type: ElementType
+  weight: number
+  footprintArea: number
+  x: number
+  y: number
+  width: number
+  height: number
+}
+
+export interface LoadGridCell {
+  x: number
+  y: number
+  width: number
+  height: number
+  load: number
+  riskLevel: RiskLevel
+}
+
+export interface LoadAssessment {
+  totalWeight: number
+  totalArea: number
+  averageLoad: number
+  allowableLoad: number
+  overallRiskLevel: RiskLevel
+  elementWeights: ElementWeight[]
+  riskZones: LoadGridCell[]
+  allLoadCells: LoadGridCell[]
+  maxLocalLoad: number
+  suggestions: string[]
 }
 
 export interface BalconyConfig {
@@ -51,6 +93,7 @@ export interface BalconyConfig {
   orientation: Orientation
   floor: number
   gridSize: number
+  loadConfig: LoadConfig
 }
 
 export interface DesignPlan {
@@ -86,6 +129,8 @@ export interface ShoppingListItem {
   quantity: number
   price: number
   totalPrice: number
+  unitWeight: number
+  totalWeight: number
 }
 
 export interface SpaceAnalysis {
