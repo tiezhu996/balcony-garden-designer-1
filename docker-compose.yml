@@ -1,0 +1,15 @@
+version: '3.8'
+
+services:
+  frontend:
+    build: ./frontend
+    container_name: balcony-garden-frontend
+    ports:
+      - "8105:80"
+    restart: unless-stopped
+    networks:
+      - balcony-garden-network
+
+networks:
+  balcony-garden-network:
+    driver: bridge
