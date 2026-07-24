@@ -1,6 +1,7 @@
 import type { CanvasElement, BalconyConfig, SpaceAnalysis, ShoppingListItem } from '@/types'
 import { plants } from '@/mock/plants'
 import { furniture } from '@/mock/furniture'
+import { getElementWeight } from '@/utils/load'
 
 export function calculateSpaceAnalysis(
   elements: CanvasElement[],
@@ -66,6 +67,7 @@ export function generateShoppingList(elements: CanvasElement[]): ShoppingListIte
 
   elements.forEach(element => {
     const key = element.plantId || element.id.substring(0, 2)
+    const unitWeight = getElementWeight(element)
 
     if (element.type === 'plant' && element.plantId) {
       const plant = plants.find(p => p.id === element.plantId)
@@ -78,12 +80,15 @@ export function generateShoppingList(elements: CanvasElement[]): ShoppingListIte
             specification: `成熟尺寸: ${plant.matureSize.width}×${plant.matureSize.height}cm`,
             quantity: 0,
             price: plant.price,
-            totalPrice: 0
+            totalPrice: 0,
+            unitWeight,
+            totalWeight: 0
           })
         }
         const item = itemMap.get(key)!
         item.quantity++
         item.totalPrice = item.price * item.quantity
+        item.totalWeight = item.unitWeight * item.quantity
       }
     } else {
       const furn = furniture.find(f => f.name === element.name)
@@ -95,12 +100,15 @@ export function generateShoppingList(elements: CanvasElement[]): ShoppingListIte
             specification: `尺寸: ${furn.width}×${furn.height}cm`,
             quantity: 0,
             price: furn.price,
-            totalPrice: 0
+            totalPrice: 0,
+            unitWeight,
+            totalWeight: 0
           })
         }
         const item = itemMap.get(key)!
         item.quantity++
         item.totalPrice = item.price * item.quantity
+        item.totalWeight = item.unitWeight * item.quantity
       }
     }
   })

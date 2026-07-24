@@ -2,6 +2,15 @@ import { defineStore } from 'pinia'
 import { ref } from 'vue'
 import type { DesignPlan } from '@/types'
 import { planDB } from '@/utils/db'
+import { normalizeBalconyConfig, normalizeElement } from '@/utils/load'
+
+function normalizePlan(plan: DesignPlan): DesignPlan {
+  return {
+    ...plan,
+    balconyConfig: normalizeBalconyConfig(plan.balconyConfig),
+    elements: (plan.elements || []).map(normalizeElement)
+  }
+}
 
 export const usePlansStore = defineStore('plans', () => {
   const plans = ref<DesignPlan[]>([])
@@ -10,7 +19,8 @@ export const usePlansStore = defineStore('plans', () => {
   async function loadPlans() {
     loading.value = true
     try {
-      plans.value = await planDB.getAll()
+      const raw = await planDB.getAll()
+      plans.value = raw.map(normalizePlan)
     } finally {
       loading.value = false
     }
@@ -31,7 +41,7 @@ export const usePlansStore = defineStore('plans', () => {
       await planDB.save(plan)
       const index = plans.value.findIndex(p => p.id === id)
       if (index !== -1) {
-        plans.value[index] = plan
+        plans.value[index] = normalizePlan(plan)
       }
     }
   }
@@ -40,20 +50,22 @@ export const usePlansStore = defineStore('plans', () => {
     const plan = await planDB.getById(id)
     if (!plan) return null
 
+    const normalized = normalizePlan(plan)
     const newPlan = await planDB.create({
       name: `${plan.name} (副本)`,
       thumbnail: plan.thumbnail,
-      balconyConfig: { ...plan.balconyConfig },
-      elements: plan.elements.map(e => ({ ...e })),
-      currentSeason: plan.currentSeason
+      balconyConfig: { ...normalized.balconyConfig },
+      elements: normalized.elements.map(e => ({ ...e })),
+      currentSeason: normalized.currentSeason
     })
 
-    plans.value.push(newPlan)
+    plans.value.push(normalizePlan(newPlan))
     return newPlan
   }
 
   async function getPlan(id: string): Promise<DesignPlan | undefined> {
-    return await planDB.getById(id)
+    const plan = await planDB.getById(id)
+    return plan ? normalizePlan(plan) : plan
   }
 
   return {

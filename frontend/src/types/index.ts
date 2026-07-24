@@ -12,6 +12,12 @@ export type ElementType = 'plant' | 'pot' | 'shelf' | 'table' | 'chair' | 'lamp'
 
 export type Style = 'japanese' | 'nordic' | 'pastoral' | 'modern'
 
+export type LoadStatus = 'safe' | 'warning' | 'danger'
+
+export const DEFAULT_ALLOWED_LOAD = 250
+export const LOAD_WARNING_RATIO = 0.8
+export const LOAD_CELL_SIZE_CM = 50
+
 export interface Plant {
   id: string
   name: string
@@ -23,6 +29,7 @@ export interface Plant {
     height: number
   }
   potDiameter: number
+  weight: number
   price: number
   seasons: Record<Season, string>
   description: string
@@ -43,6 +50,7 @@ export interface CanvasElement {
   name: string
   icon: string
   price: number
+  weightKg?: number
 }
 
 export interface BalconyConfig {
@@ -51,6 +59,7 @@ export interface BalconyConfig {
   orientation: Orientation
   floor: number
   gridSize: number
+  allowedLoad: number
 }
 
 export interface DesignPlan {
@@ -86,6 +95,8 @@ export interface ShoppingListItem {
   quantity: number
   price: number
   totalPrice: number
+  unitWeight: number
+  totalWeight: number
 }
 
 export interface SpaceAnalysis {
@@ -94,6 +105,30 @@ export interface SpaceAnalysis {
   availableArea: number
   usageRate: number
   suggestions: string[]
+}
+
+export interface LoadCell {
+  col: number
+  row: number
+  x: number
+  y: number
+  width: number
+  height: number
+  loadKgPerM2: number
+  weightKg: number
+  status: LoadStatus
+}
+
+export interface LoadAnalysis {
+  allowedLoad: number
+  totalWeight: number
+  totalArea: number
+  averageLoad: number
+  maxLocalLoad: number
+  overallStatus: LoadStatus
+  cells: LoadCell[]
+  warningCount: number
+  dangerCount: number
 }
 
 export interface LightZone {
