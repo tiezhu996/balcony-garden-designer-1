@@ -15,6 +15,11 @@
             <el-icon><Sunny /></el-icon>
           </el-button>
         </el-tooltip>
+        <el-tooltip content="承重风险区域">
+          <el-button :type="editorStore.showLoadOverlay ? 'danger' : 'default'" @click="editorStore.toggleLoadOverlay">
+            <el-icon><Warning /></el-icon>
+          </el-button>
+        </el-tooltip>
         <el-tooltip content="清空画布">
           <el-button type="danger" @click="clearCanvas">
             <el-icon><Delete /></el-icon>
@@ -36,11 +41,11 @@
 </template>
 
 <script setup lang="ts">import { ref, onMounted, watch, onBeforeUnmount } from 'vue';
-import * as fabric from 'fabric';
+import { fabric } from 'fabric';
 import { useEditorStore } from '@/stores/editor';
 import { lightApi } from '@/api';
-import { Grid, Sunny, Delete } from '@element-plus/icons-vue';
-import type { CanvasElement, LightZone } from '@/types';
+import { Grid, Sunny, Delete, Warning } from '@element-plus/icons-vue';
+import type { CanvasElement, LightZone, LoadCell } from '@/types';
 type FabricEvent = { target?: any; selected?: any[] };
 const props = defineProps<{
  scale?: number;
@@ -54,11 +59,13 @@ const canvasWrapper = ref<HTMLDivElement | null>(null);
 let canvas: any = null;
 let lightZones: LightZone[] = [];
 let lightOverlay: any = null;
+let loadOverlayObjects: any[] = [];
 const SCALE_FACTOR = props.scale || 100;
 onMounted(async () => {
  initCanvas();
  await loadLightZones();
  syncElementsFromStore();
+ updateLoadOverlay();
 });
 onBeforeUnmount(() => {
  if (canvas) {
@@ -122,6 +129,24 @@ function setupEventListeners() {
  }
  updateElementFromFabric(obj);
  });
+ canvas.on('object:moving', (e: FabricEvent) => {
+ const obj = e.target;
+ if (!obj || !obj.data?.id)
+ return;
+ updateElementFromFabric(obj);
+ });
+ canvas.on('object:scaling', (e: FabricEvent) => {
+ const obj = e.target;
+ if (!obj || !obj.data?.id)
+ return;
+ updateElementFromFabric(obj);
+ });
+ canvas.on('object:rotating', (e: FabricEvent) => {
+ const obj = e.target;
+ if (!obj || !obj.data?.id)
+ return;
+ updateElementFromFabric(obj);
+ });
  canvas.on('object:selected', (e: FabricEvent) => {
  const obj = e.selected?.[0];
  if (obj?.data?.id) {
@@ -175,7 +200,7 @@ function addElementToCanvas(element: CanvasElement) {
  });
  canvas.add(group);
 }
-function updateElementFromFabric(obj: fabric.Object) {
+function updateElementFromFabric(obj: any) {
  if (!obj.data?.id)
  return;
  editorStore.updateElement(obj.data.id, {
@@ -245,6 +270,74 @@ function removeLightOverlay() {
  return;
  canvas.remove(lightOverlay);
  lightOverlay = null;
+}
+function getLoadCellColor(cell: LoadCell): string {
+ if (cell.status === 'danger') {
+ return 'rgba(239, 68, 68, 0.45)';
+ }
+ if (cell.status === 'warning') {
+ return 'rgba(245, 158, 11, 0.35)';
+ }
+ return 'rgba(34, 197, 94, 0.12)';
+}
+function updateLoadOverlay() {
+ if (!canvas)
+ return;
+ removeLoadOverlay();
+ if (!editorStore.showLoadOverlay)
+ return;
+ const analysis = editorStore.loadAnalysis;
+ analysis.cells.forEach((cell) => {
+ if (cell.status === 'safe' && cell.weightKg <= 0)
+ return;
+ const objects: any[] = [];
+ const rect = new fabric.Rect({
+ left: cell.x,
+ top: cell.y,
+ width: cell.width,
+ height: cell.height,
+ fill: getLoadCellColor(cell),
+ stroke: cell.status === 'safe' ? 'rgba(34,197,94,0.25)' : 'rgba(0,0,0,0.2)',
+ strokeWidth: cell.status === 'safe' ? 0 : 1,
+ selectable: false,
+ evented: false
+ });
+ objects.push(rect);
+ if (cell.status !== 'safe') {
+ const label = new fabric.Text(`${cell.loadKgPerM2.toFixed(0)}`, {
+ left: cell.x + cell.width / 2,
+ top: cell.y + cell.height / 2,
+ fontSize: 11,
+ fontWeight: 'bold',
+ fill: cell.status === 'danger' ? '#7f1d1d' : '#92400e',
+ originX: 'center',
+ originY: 'center',
+ selectable: false,
+ evented: false
+ });
+ objects.push(label);
+ }
+ const group = new fabric.Group(objects, {
+ left: cell.x,
+ top: cell.y,
+ selectable: false,
+ evented: false,
+ data: { loadOverlay: true }
+ });
+ canvas.add(group);
+ canvas.sendToBack(group);
+ loadOverlayObjects.push(group);
+ });
+ if (lightOverlay) {
+ canvas.sendToBack(lightOverlay);
+ }
+ canvas.renderAll();
+}
+function removeLoadOverlay() {
+ if (!canvas)
+ return;
+ loadOverlayObjects.forEach((obj) => canvas.remove(obj));
+ loadOverlayObjects = [];
 }
 function clearCanvas() {
  editorStore.clearCanvas();
@@ -317,6 +410,12 @@ watch(() => [editorStore.balconyConfig.orientation, editorStore.balconyConfig.fl
  if (editorStore.showLightSimulation) {
  updateLightOverlay();
  }
+}, { deep: true });
+watch(() => editorStore.showLoadOverlay, () => {
+ updateLoadOverlay();
+});
+watch(() => [editorStore.elements, editorStore.balconyConfig.length, editorStore.balconyConfig.width, editorStore.balconyConfig.allowedLoad], () => {
+ updateLoadOverlay();
 }, { deep: true });
 defineExpose({
  addPlantElement,

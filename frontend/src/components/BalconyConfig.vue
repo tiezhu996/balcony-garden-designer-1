@@ -54,6 +54,24 @@
           <el-option label="30cm" :value="30" />
         </el-select>
       </el-form-item>
+
+      <el-divider content-position="left">承重安全</el-divider>
+
+      <el-form-item label="允许荷载" prop="allowedLoad">
+        <el-input-number
+          v-model="config.allowedLoad"
+          :min="50"
+          :max="1000"
+          :step="10"
+          controls-position="right"
+          @change="updateConfig('allowedLoad', config.allowedLoad)"
+        />
+        <span class="unit">kg/㎡</span>
+      </el-form-item>
+      <div class="load-hint">
+        <el-icon><InfoFilled /></el-icon>
+        <span>普通住宅阳台设计荷载通常约 200~250 kg/㎡，请按房屋实际情况设置。</span>
+      </div>
     </el-form>
   </div>
 </template>
@@ -63,6 +81,7 @@ import { ref, reactive, watch } from 'vue'
 import { useEditorStore } from '@/stores/editor'
 import type { FormInstance, FormRules } from 'element-plus'
 import type { BalconyConfig } from '@/types'
+import { InfoFilled } from '@element-plus/icons-vue'
 
 const editorStore = useEditorStore()
 const formRef = ref<FormInstance>()
@@ -73,7 +92,8 @@ const rules: FormRules = {
   length: [{ type: 'number', required: true, message: '请输入阳台长度', trigger: 'change' }],
   width: [{ type: 'number', required: true, message: '请输入阳台宽度', trigger: 'change' }],
   orientation: [{ required: true, message: '请选择阳台朝向', trigger: 'change' }],
-  floor: [{ type: 'number', required: true, message: '请输入楼层', trigger: 'change' }]
+  floor: [{ type: 'number', required: true, message: '请输入楼层', trigger: 'change' }],
+  allowedLoad: [{ type: 'number', required: true, message: '请输入允许荷载', trigger: 'change' }]
 }
 
 function updateConfig(key: keyof BalconyConfig, value: any) {
@@ -102,5 +122,23 @@ watch(() => editorStore.balconyConfig, (newConfig) => {
 .unit {
   margin-left: 8px;
   color: #6b7280;
+}
+
+.load-hint {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin-top: -4px;
+  padding: 8px 10px;
+  background: #eff6ff;
+  border-radius: 6px;
+  font-size: 12px;
+  color: #1d4ed8;
+  line-height: 1.5;
+}
+
+.load-hint .el-icon {
+  margin-top: 2px;
+  flex-shrink: 0;
 }
 </style>

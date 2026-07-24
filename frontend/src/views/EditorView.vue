@@ -30,6 +30,9 @@
           <BalconyConfig />
         </div>
         <div class="panel-section">
+          <LoadSafety />
+        </div>
+        <div class="panel-section">
           <SpaceAnalysis />
         </div>
         <div class="panel-section">
@@ -55,6 +58,7 @@ import BalconyCanvas from '@/components/BalconyCanvas.vue'
 import PlantLibrary from '@/components/PlantLibrary.vue'
 import FurnitureLibrary from '@/components/FurnitureLibrary.vue'
 import BalconyConfig from '@/components/BalconyConfig.vue'
+import LoadSafety from '@/components/LoadSafety.vue'
 import SpaceAnalysis from '@/components/SpaceAnalysis.vue'
 import ShoppingList from '@/components/ShoppingList.vue'
 import SeasonSelector from '@/components/SeasonSelector.vue'
